@@ -1,0 +1,42 @@
+services:
+  hadoop-master:
+    image: yassern1/hadoop-spark-jupyter:1.0.3
+    container_name: hadoop-master
+    hostname: hadoop-master
+    ports:
+      - '9870:9870' # HDFS NameNode UI
+      - '8088:8088' # YARN ResourceManager UI
+      - '7077:7077' # Spark Master
+      - '19888:19888' # JobHistory
+      - '8080:8080' # Jupyter
+      - '9000:9000' # HDFS service
+    volumes:
+      - ./:/shared_volume
+    networks:
+      - hadoop
+    command: ['bash', '-c', 'while true; do sleep 3600; done'] # keep container running (the container didn’t stay alive because the keep-alive command didn’t take effect).
+
+  hadoop-slave1:
+    image: yassern1/hadoop-spark-jupyter:1.0.3
+    container_name: hadoop-slave1
+    hostname: hadoop-slave1
+    ports:
+      - '8040:8042'
+    networks:
+      - hadoop
+    command: ['bash', '-c', 'while true; do sleep 3600; done'] # keep container running (the container didn’t stay alive because the keep-alive command didn’t take effect).
+
+  hadoop-slave2:
+    image: yassern1/hadoop-spark-jupyter:1.0.3
+    container_name: hadoop-slave2
+    hostname: hadoop-slave2
+    ports:
+      - '8041:8042'
+    networks:
+      - hadoop
+    command: ['bash', '-c', 'while true; do sleep 3600; done'] # keep container running (the container didn’t stay alive because the keep-alive command didn’t take effect).
+
+networks:
+  hadoop:
+    # driver: bridge # this create a new network named hadoop_project_hadoop
+    external: true # use existing network named hadoop
